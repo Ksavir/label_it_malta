@@ -219,6 +219,7 @@
     font-size: 16px;
     line-height: 1.6;
     color: var(--fg-soft);
+    padding: 25px;
   }
 
   .kicker {
