@@ -249,3 +249,53 @@ Otras opciones posibles:
 - MiniMark Labels
 - KiddieTags Malta
 - LabelJoy Malta
+
+---
+
+## v1.1 — React/Next.js migration (2026-06-03)
+
+The original vanilla implementation (`index.html`, `styles.css`, `script.js`) was migrated to **Next.js 15 App Router + React 19** with the following architecture:
+
+### Stack
+- **Framework**: Next.js 15.5 (App Router, RSC by default)
+- **UI**: React 19, JavaScript with JSDoc (no TypeScript per project preference)
+- **Fonts**: `next/font/google` (self-hosted, no render-blocking CDN)
+- **Styling**: Single `app/globals.css` with `@layer reset → tokens → base → components → sections → utilities`
+- **State**: Local hooks for reveal/parallax/path-draw/accordion/configurator
+- **Build**: 6.77 kB / 109 kB First Load JS (static, fully prerendered)
+
+### Project structure
+```
+app/
+  layout.js          — root, fonts, masthead, footer
+  page.js            — composes 9 sections
+  not-found.js       — 404
+  globals.css        — 1349 lines, faithful translation of original styles.css
+components/
+  ui/                — Button, SectionHead, Kicker, Avatar, StickerPeel
+  motion/            — Reveal (client wrapper)
+  illustrations/     — BrandMark, Sticker SVGs, ArrowRight, CartIcon, CheckIcon
+  layout/            — Masthead, MobileNav, ColophonFooter, Marquee, GrainLayer
+  sections/          — CoverHero, Exhibits, HowPath, Shop, Configurator,
+                       PerfectFor, Letters, FAQ, Outro
+hooks/               — useReveal, useMobileNav, useStickyMasthead, usePathDraw,
+                       useCollageParallax, useAccordion, useConfigurator, useAddToCart
+lib/                 — fonts, navigation, content, icons
+```
+
+### Visual parity
+- All 24 section-level class names match the original HTML (`exhibit-grid`, `path-fill`, `sticker-preview`, `letter--lead`, etc.)
+- All 7 keyframes preserved: `tapeScroll`, `morph`, `stickerFloat`, `spark`, `previewIn`, `previewBounce`, `orbit`
+- The configurator bounce uses the class-based `bounce` trigger with `onAnimationEnd` cleanup (matches the original `void offsetWidth` trick without the React re-mount)
+- 9 sections rendered identically: CoverHero → Exhibits → HowPath → Shop → Configurator → PerfectFor → Letters → FAQ → Outro
+
+### Performance practices applied (vercel-react-best-practices)
+- Server Components by default (only Masthead, MobileNav, CoverHero, HowPath, Configurator, FAQ are client)
+- Static data hoisted to `lib/` (server-hoist-static-io)
+- `useCallback` for event handlers (rerender-defer-reads)
+- Passive scroll listeners (client-passive-event-listeners)
+- No barrel files, direct imports throughout (bundle-barrel-imports)
+- `next/font` over CDN (server-hoist-static-io, rendering-hydration-no-flicker)
+
+### Legacy files removed
+- `index.html`, `styles.css`, `script.js`, `netlify.toml` — all deleted; the new app is the only source of truth.

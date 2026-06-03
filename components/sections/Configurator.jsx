@@ -21,7 +21,7 @@ import CheckIcon from '@/components/illustrations/CheckIcon';
  *    HTML.
  */
 export default function Configurator() {
-  const { name, swatch, iconSvg, bounceKey, handlers } = useConfigurator();
+  const { name, swatch, iconSvg, isBouncing, previewRef, handlers } = useConfigurator();
   const cart = useAddToCart();
 
   return (
@@ -44,14 +44,14 @@ export default function Configurator() {
             <div className="stage-bg" />
 
             <div
-              key={bounceKey}
-              ref={handlers.previewRef}
-              className="sticker-preview"
+              ref={previewRef}
+              className={`sticker-preview${isBouncing ? ' bounce' : ''}`}
               style={{
                 '--c':  swatch.c,
                 '--c2': swatch.c2,
                 '--tx': swatch.tx,
               }}
+              onAnimationEnd={handlers.onBounceEnd}
             >
               <span className="sticker-preview__deco" aria-hidden="true">
                 <svg viewBox="0 0 60 60" width="60" height="60">

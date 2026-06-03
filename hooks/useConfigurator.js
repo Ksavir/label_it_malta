@@ -1,41 +1,62 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ICONS, SWATCHES } from '@/lib/icons';
 
-/**
- * Live preview state for the configurator's sticker.
- * Centralises name, colour, and icon state and provides a "bounce" trigger
- * used to restart the CSS keyframe animation on every change.
- *
- * Performance notes (vercel-react-best-practices):
- *  - `bounceKey` is a number we bump to retrigger the animation, instead of
- *    removing/re-adding a class (rerender-derived-state pattern).
- *  - `setName`, `setSwatch`, `setIcon` are wrapped in useCallback for stable
- *    identity (rerender-defer-reads).
- */
 const initialSwatch = SWATCHES[0];
 const initialIconKey = /** @type {keyof typeof ICONS} */ ('star');
 
+/**
+ * Live preview state for the configurator's sticker.
+ * Centralises name, colour, and icon state. On any change, the preview's
+ * `bounce` class is briefly applied to retrigger the CSS `previewBounce`
+ * keyframe (matches the original vanilla script).
+ *
+ * Performance notes (vercel-react-best-practices):
+ *  - Stable handler identities via useCallback (rerender-defer-reads).
+ *  - `isBouncing` is a boolean; the actual bounce class is set/cleared via
+ *    a single boolean state, no extra renders (rerender-derived-state).
+ *  - Reduced-motion users get a no-op so the animation never runs.
+ */
 export function useConfigurator() {
   const [name, setName] = useState('Luca');
   const [swatch, setSwatch] = useState(initialSwatch);
   const [iconKey, setIconKey] = useState(initialIconKey);
-  const [bounceKey, setBounceKey] = useState(0);
-
-  // bump bounce whenever any visible input changes
-  useEffect(() => { setBounceKey((k) => k + 1); }, [name, swatch, iconKey]);
-
-  const onNameInput  = useCallback((e) => setName(e.target.value || 'Luca'), []);
-  const onSwatchPick = useCallback((s) => setSwatch(s), []);
-  const onIconPick   = useCallback((k) => setIconKey(k), []);
+  const [isBouncing, setIsBouncing] = useState(false);
 
   const previewRef = useRef(null);
+  const reduceMotion = useRef(false);
+  if (typeof window !== 'undefined') {
+    reduceMotion.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  const triggerBounce = useCallback(() => {
+    if (reduceMotion.current) return;
+    setIsBouncing(false);
+    requestAnimationFrame(() => setIsBouncing(true));
+  }, []);
+
+  const onNameInput  = useCallback((e) => {
+    setName(e.target.value || 'Luca');
+    triggerBounce();
+  }, [triggerBounce]);
+
+  const onSwatchPick = useCallback((s) => {
+    setSwatch(s);
+    triggerBounce();
+  }, [triggerBounce]);
+
+  const onIconPick   = useCallback((k) => {
+    setIconKey(k);
+    triggerBounce();
+  }, [triggerBounce]);
+
+  const onBounceEnd = useCallback(() => setIsBouncing(false), []);
 
   return {
-    name, swatch, iconKey, bounceKey,
+    name, swatch, iconKey, isBouncing,
     iconSvg: ICONS[iconKey],
     previewRef,
-    handlers: { onNameInput, onSwatchPick, onIconPick },
+    handlers: { onNameInput, onSwatchPick, onIconPick, onBounceEnd },
   };
 }

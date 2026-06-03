@@ -74,13 +74,13 @@ label_it/
 
 ### Netlify (alternative)
 
-Add a `netlify.toml` (already present in the static-only version) or:
+For a static export, add this to `next.config.mjs`:
 
-```toml
-[build]
-  command = "npm run build"
-  publish = ".next"
+```js
+output: 'export',
 ```
+
+Then in `package.json`, change `build` to `next build && next export` and deploy the `out/` directory.
 
 ## Performance practices
 
