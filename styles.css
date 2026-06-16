@@ -295,10 +295,41 @@
   .swatch.is-active::after { opacity: 1; }
   .swatch:nth-child(1) { background: #F4BB01; }
   .swatch:nth-child(2) { background: #FF5841; }
-  .swatch:nth-child(3) { background: #1A1A1A; }
-  .swatch:nth-child(4) { background: #6BAA75; }
-  .swatch:nth-child(5) { background: #A8D8E8; }
-  .swatch:nth-child(6) { background: #FFD4D4; }
+  .swatch:nth-child(3) { background: #FF7EB3; }
+  .swatch:nth-child(4) { background: #7B61FF; }
+  .swatch:nth-child(5) { background: #1A1A1A; }
+  .swatch:nth-child(6) { background: #2D3142; }
+  .swatch:nth-child(7) { background: #6BAA75; }
+  .swatch:nth-child(8) { background: #2EC4B6; }
+  .swatch:nth-child(9) { background: #A8D8E8; }
+  .swatch:nth-child(10) { background: #FFCEA5; }
+  .swatch:nth-child(11) { background: #FFD4D4; }
+  .swatch:nth-child(12) { background: #B5D956; }
+
+  /* --- Text colour swatches --- */
+  .text-swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tsw {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 2px solid var(--c-ink);
+    cursor: pointer;
+    transition: transform var(--d-fast) var(--ease-out);
+    position: relative;
+    background: var(--tsw, #1A1A1A);
+  }
+  .tsw--dark { background: #1A1A1A; }
+  .tsw--light { background: #FAF5E8; }
+  .tsw::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 2px dashed var(--c-ink);
+    opacity: 0;
+    transition: opacity var(--d-fast) ease;
+  }
+  .tsw:hover { transform: scale(1.1) rotate(8deg); }
+  .tsw.is-active::after { opacity: 1; }
 
   /* --- Icon buttons --- */
   .icons { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -317,6 +348,29 @@
   .icon-btn svg { width: 28px; height: 28px; }
   .icon-btn:hover { transform: translateY(-3px) rotate(-4deg); background: var(--c-cream); }
   .icon-btn.is-active { background: var(--c-ink); color: var(--c-yellow); }
+
+  /* --- Shape buttons --- */
+  .shapes { display: flex; gap: 10px; }
+  .shape-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: var(--r-pill);
+    background: var(--c-paper);
+    color: var(--c-ink);
+    border: 2px solid var(--c-ink);
+    font-family: var(--f-body);
+    font-size: 13px;
+    font-weight: 600;
+    transition: transform var(--d-fast) var(--ease-out),
+                background var(--d-fast) ease,
+                color var(--d-fast) ease;
+    cursor: pointer;
+  }
+  .shape-btn svg { flex-shrink: 0; }
+  .shape-btn:hover { transform: translateY(-2px); background: var(--c-cream); }
+  .shape-btn.is-active { background: var(--c-ink); color: var(--c-paper); }
 
   /* --- Avatars --- */
   .avatar {
@@ -958,28 +1012,14 @@
 
   .studio-stage {
     position: relative;
-    aspect-ratio: 1 / 1;
     display: grid;
     place-items: center;
-    background: var(--c-cream);
-    border: 2.5px solid var(--c-ink);
-    border-radius: var(--r-md);
-    overflow: hidden;
-  }
-  .stage-bg {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle at 30% 30%, var(--c-yellow) 0%, transparent 50%),
-      radial-gradient(circle at 70% 70%, var(--c-blush) 0%, transparent 50%),
-      radial-gradient(circle at 70% 30%, var(--c-sky) 0%, transparent 50%);
-    opacity: .28;
-    animation: morph 14s ease-in-out infinite;
+    min-height: 300px;
   }
 
   .sticker-preview {
     position: relative;
-    width: min(82%, 320px);
+    width: min(75%, 280px);
     aspect-ratio: 1 / 1;
     border-radius: 50%;
     background: var(--c);
@@ -990,7 +1030,7 @@
     justify-content: center;
     text-align: center;
     box-shadow: 0 30px 60px -20px rgba(26, 26, 26, .45), inset 0 0 0 4px var(--c2);
-    transition: background var(--d-base) ease, color var(--d-base) ease, transform var(--d-base) var(--ease-emph);
+    transition: background var(--d-base) ease, color var(--d-base) ease, transform var(--d-base) var(--ease-emph), border-radius var(--d-base) ease;
     animation: previewIn 1s var(--ease-emph);
     z-index: 2;
   }
@@ -1041,6 +1081,29 @@
     border-radius: 0 0 0 100%;
     box-shadow: -3px 3px 6px rgba(0, 0, 0, .12);
     opacity: .85;
+  }
+
+  /* Shape variants */
+  .sticker-preview--square {
+    border-radius: 28px;
+  }
+  .sticker-preview--square .sticker-preview__peel {
+    border-radius: 0 0 0 28px;
+  }
+  .sticker-preview--rectangle {
+    border-radius: 24px;
+    aspect-ratio: 4 / 3;
+  }
+  .sticker-preview--rectangle .sticker-preview__peel {
+    border-radius: 0 0 0 24px;
+  }
+  .sticker-preview--square .sticker-preview__deco,
+  .sticker-preview--rectangle .sticker-preview__deco {
+    inset: 8px;
+  }
+  .sticker-preview--square .sticker-preview__deco svg,
+  .sticker-preview--rectangle .sticker-preview__deco svg {
+    width: 44px; height: 44px;
   }
 
   .orbit {

@@ -24,8 +24,9 @@
       name: 'Luca',
       color: '#F4BB01',
       color2: '#FAF5E8',
-      text: '#1A1A1A',
-      icon: 'star'
+      textColor: '#1A1A1A',
+      icon: 'star',
+      shape: 'circle'
     }
   };
 
@@ -197,18 +198,29 @@
       const swatch = e.target.closest('.swatch');
       if (swatch) return this.setColor(swatch);
 
+      const tsw = e.target.closest('.tsw');
+      if (tsw) return this.setTextColor(tsw);
+
       const iconBtn = e.target.closest('.icon-btn');
       if (iconBtn) return this.setIcon(iconBtn);
+
+      const shapeBtn = e.target.closest('.shape-btn');
+      if (shapeBtn) return this.setShape(shapeBtn);
     },
     setColor(el) {
       $$('.swatch').forEach((s) => s.classList.remove('is-active'));
       el.classList.add('is-active');
       state.config.color  = el.dataset.c;
       state.config.color2 = el.dataset.c2;
-      state.config.text   = el.dataset.tx;
       this.preview.style.setProperty('--c',  state.config.color);
       this.preview.style.setProperty('--c2', state.config.color2);
-      this.preview.style.setProperty('--tx', state.config.text);
+      this.bounce();
+    },
+    setTextColor(el) {
+      $$('.tsw').forEach((s) => s.classList.remove('is-active'));
+      el.classList.add('is-active');
+      state.config.textColor = el.dataset.tx;
+      this.preview.style.setProperty('--tx', state.config.textColor);
       this.bounce();
     },
     setIcon(el) {
@@ -217,6 +229,17 @@
       const key = el.dataset.icon;
       state.config.icon = key;
       if (ICONS[key]) this.iconEl.innerHTML = ICONS[key];
+      this.bounce();
+    },
+    setShape(el) {
+      $$('.shape-btn').forEach((b) => b.classList.remove('is-active'));
+      el.classList.add('is-active');
+      const shape = el.dataset.shape;
+      state.config.shape = shape;
+      this.preview.className = 'sticker-preview';
+      if (shape !== 'circle') {
+        this.preview.classList.add(`sticker-preview--${shape}`);
+      }
       this.bounce();
     },
     bounce() {
